@@ -1,0 +1,117 @@
+# Создание пользователей для Kubernetes кластера PropDevelopment
+# Пользователи создаются через CertificateSigningRequest (CSR)
+# Группа указывается в поле organization (O=) сертификата
+
+# Для создания CSR каждого пользователя выполните:
+# 1. openssl genrsa -out <username>.key 2048
+# 2. openssl req -new -key <username>.key -out <username>.csr -subj "/CN=<username>/O=<group>"
+# 3. Примените CSR ниже (подставив base64 содержимое .csr файла)
+# 4. kubectl certificate approve <username>
+
+---
+# DevOps-инженер (группа: cluster-admins)
+apiVersion: certificates.k8s.io/v1
+kind: CertificateSigningRequest
+metadata:
+  name: devops-ivanov
+spec:
+  request: <base64-encoded-csr>  # cat devops-ivanov.csr | base64 | tr -d '\n'
+  signerName: kubernetes.io/kube-apiserver-client
+  usages:
+    - client auth
+
+---
+# DevOps-инженер (группа: cluster-admins)
+apiVersion: certificates.k8s.io/v1
+kind: CertificateSigningRequest
+metadata:
+  name: devops-petrov
+spec:
+  request: <base64-encoded-csr>
+  signerName: kubernetes.io/kube-apiserver-client
+  usages:
+    - client auth
+
+---
+# Специалист по ИБ (группа: security-auditors)
+apiVersion: certificates.k8s.io/v1
+kind: CertificateSigningRequest
+metadata:
+  name: security-smirnov
+spec:
+  request: <base64-encoded-csr>
+  signerName: kubernetes.io/kube-apiserver-client
+  usages:
+    - client auth
+
+---
+# Разработчик (группа: developers)
+apiVersion: certificates.k8s.io/v1
+kind: CertificateSigningRequest
+metadata:
+  name: dev-kozlov
+spec:
+  request: <base64-encoded-csr>
+  signerName: kubernetes.io/kube-apiserver-client
+  usages:
+    - client auth
+
+---
+# Разработчик (группа: developers)
+apiVersion: certificates.k8s.io/v1
+kind: CertificateSigningRequest
+metadata:
+  name: dev-novikova
+spec:
+  request: <base64-encoded-csr>
+  signerName: kubernetes.io/kube-apiserver-client
+  usages:
+    - client auth
+
+---
+# Инженер по эксплуатации (группа: operators)
+apiVersion: certificates.k8s.io/v1
+kind: CertificateSigningRequest
+metadata:
+  name: ops-fedorov
+spec:
+  request: <base64-encoded-csr>
+  signerName: kubernetes.io/kube-apiserver-client
+  usages:
+    - client auth
+
+---
+# Инженер по эксплуатации (группа: operators)
+apiVersion: certificates.k8s.io/v1
+kind: CertificateSigningRequest
+metadata:
+  name: ops-morozova
+spec:
+  request: <base64-encoded-csr>
+  signerName: kubernetes.io/kube-apiserver-client
+  usages:
+    - client auth
+
+---
+# Владелец продукта (группа: viewers)
+apiVersion: certificates.k8s.io/v1
+kind: CertificateSigningRequest
+metadata:
+  name: po-volkov
+spec:
+  request: <base64-encoded-csr>
+  signerName: kubernetes.io/kube-apiserver-client
+  usages:
+    - client auth
+
+---
+# Бизнес-аналитик (группа: viewers)
+apiVersion: certificates.k8s.io/v1
+kind: CertificateSigningRequest
+metadata:
+  name: analyst-sokolova
+spec:
+  request: <base64-encoded-csr>
+  signerName: kubernetes.io/kube-apiserver-client
+  usages:
+    - client auth

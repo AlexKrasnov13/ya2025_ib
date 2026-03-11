@@ -1,0 +1,79 @@
+# Привязка групп пользователей к ролям
+# Группа определяется полем O= в сертификате пользователя
+
+---
+# 1. DevOps-инженеры -> полный доступ к кластеру
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: cluster-admins-binding
+subjects:
+  - kind: Group
+    name: cluster-admins
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: cluster-admin-role
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# 2. Специалист по ИБ -> чтение всех ресурсов (аудит)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: security-auditors-binding
+subjects:
+  - kind: Group
+    name: security-auditors
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: security-auditor-role
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# 3. Разработчики -> управление ресурсами в namespace sales
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: developers-binding
+  namespace: sales
+subjects:
+  - kind: Group
+    name: developers
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: developer-role
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# 4. Инженеры по эксплуатации -> настройка ресурсов в namespace sales
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: operators-binding
+  namespace: sales
+subjects:
+  - kind: Group
+    name: operators
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: operator-role
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# 5. Владельцы продуктов, аналитики, менеджеры -> только просмотр
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: viewers-binding
+subjects:
+  - kind: Group
+    name: viewers
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: viewer-role
+  apiGroup: rbac.authorization.k8s.io

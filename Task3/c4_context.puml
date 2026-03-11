@@ -1,0 +1,37 @@
+@startuml C4_Context_SmartHome
+
+skinparam linetype ortho
+
+title Диаграмма контекста C4 — Интеграция Умный дом (домофон и шлагбаум)
+
+skinparam rectangle {
+    BackgroundColor<<person>> #08427B
+    FontColor<<person>> white
+    BackgroundColor<<system>> #1168BD
+    FontColor<<system>> white
+    BackgroundColor<<external>> #999999
+    FontColor<<external>> white
+}
+
+rectangle "Собственник\n\nИспользует мобильное приложение\nдля управления умным домом,\nдомофоном и шлагбаумом" <<person>> as owner
+rectangle "Посетитель\n\nЗвонит в домофон,\nпроезжает через шлагбаум" <<person>> as visitor
+
+rectangle "PropDevelopment\n\nМобильное приложение собственников,\nсервисы ЖКУ, CRM собственников" <<system>> as prop_system
+
+rectangle "Платформа партнера\nУмный дом\n\nСервисы интеллектуального\nдомофона и шлагбаума" <<external>> as smart_platform
+rectangle "Домофонное оборудование\n\nКамеры, панели вызова,\nконтроллеры замков" <<external>> as intercom_hw
+rectangle "Оборудование шлагбаума\n\nКамеры распознавания номеров,\nконтроллер шлагбаума" <<external>> as barrier_hw
+
+owner --> prop_system : Управляет доступом,\nоткрывает дверь/шлагбаум\n(HTTPS / Mobile App)
+visitor --> intercom_hw : Звонит по домофону
+visitor --> barrier_hw : Подъезжает к шлагбауму
+
+prop_system --> smart_platform : Запросы и команды\nуправления\n(REST API / HTTPS)
+
+smart_platform --> intercom_hw : Управление домофоном,\nполучение биометрии
+smart_platform --> barrier_hw : Управление шлагбаумом,\nраспознавание номеров
+
+intercom_hw --> smart_platform : Биометрические данные\n(изображение лица)
+barrier_hw --> smart_platform : Изображения\nномерных знаков
+
+@enduml
