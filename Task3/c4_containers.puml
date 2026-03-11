@@ -1,0 +1,85 @@
+@startuml C4_Containers_PropDevelopment
+
+skinparam linetype ortho
+
+title Диаграмма контейнеров C4 — PropDevelopment (с интеграцией Умный дом)
+
+skinparam rectangle {
+    BackgroundColor<<person>> #08427B
+    FontColor<<person>> white
+    BackgroundColor<<container>> #438DD5
+    FontColor<<container>> white
+    BackgroundColor<<db>> #438DD5
+    FontColor<<db>> white
+    BackgroundColor<<external>> #999999
+    FontColor<<external>> white
+    BackgroundColor<<new>> #2EA44F
+    FontColor<<new>> white
+    BackgroundColor<<boundary>> white
+    BorderColor<<boundary>> #444444
+    BorderStyle<<boundary>> dashed
+}
+
+rectangle "Клиент" <<person>> as client
+rectangle "Собственник" <<person>> as owner
+
+rectangle "Продажи" <<boundary>> {
+    rectangle "Витрина продаж\n(Монолит)" <<container>> as sales_vitrina
+    rectangle "client-tour-app" <<container>> as tour_app
+    rectangle "client-mart-app" <<container>> as mart_app
+    rectangle "client-crm-app" <<container>> as crm_app
+    rectangle "client-mart-estate-app" <<container>> as estate_app
+}
+
+rectangle "ЖКУ" <<boundary>> {
+    rectangle "Витрина ЖКУ\n(Mobile App)" <<container>> as hcs_vitrina
+    rectangle "tenant-core-app" <<container>> as tenant_core
+    rectangle "CRM собственников" <<container>> as owner_crm
+}
+
+rectangle "Умный дом (НОВОЕ)" <<boundary>> {
+    rectangle "smart-home-adapter\n(Адаптер, контроль доступа)" <<new>> as smart_adapter
+    rectangle "API Gateway\n(Auth, rate limit, logging)" <<new>> as api_gw
+}
+
+rectangle "Финансы" <<boundary>> {
+    rectangle "accountant-service-1" <<container>> as accountant
+    rectangle "Служба каталогов" <<container>> as catalog
+}
+
+rectangle "Дата" <<boundary>> {
+    rectangle "Хранилище данных (DWH)" <<db>> as dwh
+    rectangle "BI / Отчетность" <<container>> as bi
+}
+
+rectangle "Госорганы" <<external>> as gov
+rectangle "Системы УК (партнеры)" <<external>> as partner_uk
+rectangle "Платформа партнера\nУмный дом" <<external>> as smart_platform
+
+client --> sales_vitrina : HTTPS
+owner --> hcs_vitrina : HTTPS
+
+sales_vitrina --> tour_app
+sales_vitrina --> mart_app
+sales_vitrina --> crm_app
+sales_vitrina --> estate_app
+mart_app --> gov : HTTPS
+
+hcs_vitrina --> tenant_core
+hcs_vitrina --> owner_crm
+tenant_core --> partner_uk : API УК
+
+hcs_vitrina --> smart_adapter : Команды управления
+smart_adapter --> api_gw
+api_gw --> smart_platform : REST API\nOAuth 2.0, mTLS
+smart_adapter --> owner_crm : Проверка\nпринадлежности к ЖК
+
+tenant_core --> accountant : Оплата ЖКУ
+accountant --> catalog
+
+crm_app --> dwh
+owner_crm --> dwh
+accountant --> dwh
+dwh --> bi
+
+@enduml
